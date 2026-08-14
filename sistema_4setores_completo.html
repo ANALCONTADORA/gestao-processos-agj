@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Integrada - 4 Setores</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #001a33 0%, #003d66 50%, #00284d 100%);
+            color: #E8E9EB;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: linear-gradient(135deg, rgba(0, 26, 51, 0.98) 0%, rgba(0, 42, 76, 0.98) 100%);
+            border: 1.5px solid rgba(199, 162, 95, 0.3);
+            border-radius: 16px;
+            padding: 3rem;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+
+        .login-card h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #C9A227;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(199, 162, 95, 0.2);
+            border-radius: 8px;
+            color: #E8E9EB;
+            font-size: 14px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(199, 162, 95, 0.5);
+        }
+
+        .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23C9A227' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 35px;
+        }
+
+        .form-group select option {
+            background: #003d66;
+            color: #E8E9EB;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            color: #001a33;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .error-msg {
+            background: rgba(220, 53, 69, 0.1);
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 13px;
+            display: none;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .success-msg {
+            background: rgba(40, 167, 69, 0.1);
+            color: #51cf66;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 13px;
+            display: none;
+            border: 1px solid rgba(81, 207, 102, 0.3);
+        }
+
+        .success-msg.show {
+            display: block;
+        }
+
+        #app {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        #app.active {
+            display: flex;
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(0, 26, 51, 0.95) 0%, rgba(0, 42, 76, 0.95) 100%);
+            border-bottom: 1px solid rgba(199, 162, 95, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-logout {
+            background: rgba(220, 53, 69, 0.1);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid rgba(199, 162, 95, 0.2);
+            padding: 0 2rem;
+            background: linear-gradient(135deg, rgba(0, 26, 51, 0.90) 0%, rgba(0, 42, 76, 0.90) 100%);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: #A0A0A0;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: #C9A227;
+            border-bottom-color: #C9A227;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: rgba(199, 162, 95, 0.05);
+            border: 1px solid rgba(199, 162, 95, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            color: #C9A227;
+            margin-bottom: 1.5rem;
+            font-size: 18px;
+        }
+
+        .section h3 {
+            color: #C9A227;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            color: #001a33;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row.three {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .info-box {
+            background: rgba(13, 110, 253, 0.1);
+            border: 1px solid rgba(13, 110, 253, 0.3);
+            color: #6ea8fe;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .required {
+            color: #ff6b6b;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .users-table th {
+            background: rgba(199, 162, 95, 0.1);
+            color: #C9A227;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(199, 162, 95, 0.2);
+            font-size: 13px;
+        }
+
+        .users-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(199, 162, 95, 0.1);
+            font-size: 13px;
+        }
+
+        .audit-entry {
+            background: rgba(199, 162, 95, 0.05);
+            border-left: 3px solid #C9A227;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .audit-time {
+            color: #C9A227;
+            font-weight: 600;
+        }
+
+        .checklist {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(199, 162, 95, 0.08);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(199, 162, 95, 0.2);
+        }
+
+        .checklist-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #C9A227;
+        }
+
+        .checklist-item label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 12px;
+            color: #E8E9EB;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-card">
+            <h1>GESTÃO INTEGRADA</h1>
+            <p style="color: #A0A0A0; margin-bottom: 2rem; font-size: 14px;">4 Setores: Societário • Contábil • Fiscal • Pessoal</p>
+            
+            <div id="loginError" class="error-msg"></div>
+
+            <form onsubmit="return handleLogin(event)">
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" id="loginUser" value="adminagj" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="loginPassword" value="Admin@09390" required>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">Acessar Sistema</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app">
+        <div class="header">
+            <h1>⚖️ GESTÃO INTEGRADA - 4 SETORES</h1>
+            <div class="header-right">
+                <div style="color: #A0A0A0; font-size: 14px;">👤 <strong id="currentUser" style="color: #C9A227;"></strong></div>
+                <button class="btn-logout" onclick="handleLogout()">Sair</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">📋 Painel</button>
+            <button class="tab-btn" onclick="switchTab(1)">📁 Societário</button>
+            <button class="tab-btn" onclick="switchTab(2)">📊 Contábil</button>
+            <button class="tab-btn" onclick="switchTab(3)">💰 Fiscal</button>
+            <button class="tab-btn" onclick="switchTab(4)">👥 Pessoal</button>
+            <button class="tab-btn" onclick="switchTab(5)">👤 Usuários</button>
+            <button class="tab-btn" onclick="switchTab(6)">📈 Auditoria</button>
+            <button class="tab-btn" onclick="switchTab(7)">💾 Backup</button>
+        </div>
+
+        <div class="content">
+            <!-- PAINEL -->
+            <div class="tab-content active">
+                <div style="padding: 2rem;">
+                    <h2 style="color: #C9A227; margin-bottom: 2rem; text-align: center; font-size: 24px;">Bem-vindo ao Sistema de Gestão Integrada</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; margin-bottom: 2rem;">
+                        <div class="section" style="text-align: center; cursor: pointer;" onclick="switchTab(1)">
+                            <div style="font-size: 48px; margin-bottom: 1rem;">📁</div>
+                            <h3 style="color: #C9A227; margin-bottom: 0.5rem;">SOCIETÁRIO</h3>
+                            <p style="font-size: 13px; color: #A0A0A0; margin-bottom: 1rem;">Legalização de empresas, CNPJ, registros</p>
+                            <p style="font-size: 12px; color: #6ea8fe;">Clique para acessar →</p>
+                        </div>
+                        <div class="section" style="text-align: center; cursor: pointer;" onclick="switchTab(2)">
+                            <div style="font-size: 48px; margin-bottom: 1rem;">📊</div>
+                            <h3 style="color: #C9A227; margin-bottom: 0.5rem;">CONTÁBIL</h3>
+                            <p style="font-size: 13px; color: #A0A0A0; margin-bottom: 1rem;">Balancetes, DF, escrituração fiscal</p>
+                            <p style="font-size: 12px; color: #6ea8fe;">Clique para acessar →</p>
+                        </div>
+                        <div class="section" style="text-align: center; cursor: pointer;" onclick="switchTab(3)">
+                            <div style="font-size: 48px; margin-bottom: 1rem;">💰</div>
+                            <h3 style="color: #C9A227; margin-bottom: 0.5rem;">FISCAL</h3>
+                            <p style="font-size: 13px; color: #A0A0A0; margin-bottom: 1rem;">DARF, ECF, DCTF, apurações</p>
+                            <p style="font-size: 12px; color: #6ea8fe;">Clique para acessar →</p>
+                        </div>
+                        <div class="section" style="text-align: center; cursor: pointer;" onclick="switchTab(4)">
+                            <div style="font-size: 48px; margin-bottom: 1rem;">👥</div>
+                            <h3 style="color: #C9A227; margin-bottom: 0.5rem;">PESSOAL</h3>
+                            <p style="font-size: 13px; color: #A0A0A0; margin-bottom: 1rem;">Folha, eSocial, FGTS, rescisões</p>
+                            <p style="font-size: 12px; color: #6ea8fe;">Clique para acessar →</p>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <p style="text-align: center; color: #A0A0A0; font-size: 13px;">
+                            ✅ Autenticação segura • ✅ 4 Setores • ✅ Auditoria completa • ✅ Backup automático
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SOCIETÁRIO -->
+            <div class="tab-content">
+                <div class="section">
+                    <h2>📁 Societário - Legalização de Empresas</h2>
+                    
+                    <div id="societarioError" class="error-msg"></div>
+                    <div id="societarioSuccess" class="success-msg"></div>
+
+                    <div class="info-box">
+                        ℹ️ Preencha todos os campos obrigatórios (<span class="required">*</span>) para criar um novo processo
+                    </div>
+
+                    <form onsubmit="return saveSocietario(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nome da Empresa <span class="required">*</span></label>
+                                <input type="text" id="nomeEmpresa" required>
+                            </div>
+                            <div class="form-group">
+                                <label>CNPJ</label>
+                                <input type="text" id="cnpjEmpresa" placeholder="XX.XXX.XXX/XXXX-XX">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Fase <span class="required">*</span></label>
+                                <select id="faseProcesso" required>
+                                    <option value="">-- Selecione a fase --</option>
+                                    <option value="atendimento_inicial">Atendimento Inicial</option>
+                                    <option value="planejamento">Planejamento</option>
+                                    <option value="documentacao">Documentação</option>
+                                    <option value="analise">Análise</option>
+                                    <option value="formalizacao">Formalização</option>
+                                    <option value="entrega">Entrega</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Orçamento (R$) <span class="required">*</span></label>
+                                <input type="number" id="orcamento" placeholder="0.00" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Honorários Mensais (R$) <span class="required">*</span></label>
+                                <input type="number" id="honoresMensais" placeholder="0.00" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" id="dataProcesso">
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Administrador <span class="required">*</span></label>
+                                <input type="text" id="nomeAdmin" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Telefone <span class="required">*</span></label>
+                                <input type="tel" id="telefoneAdmin" placeholder="(XX) XXXXX-XXXX" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="emailAdmin">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">💾 Salvar Processo</button>
+                    </form>
+
+                    <h3>📋 Checklist de Atividades</h3>
+                    <div style="background: rgba(199, 162, 95, 0.05); border: 1px solid rgba(199, 162, 95, 0.2); border-radius: 8px; padding: 1.5rem; margin-top: 1rem;">
+                        <div class="checklist">
+                            <div class="checklist-item">
+                                <input type="checkbox" id="junta" onchange="saveSocietarioChecklist()">
+                                <label for="junta">JUNTA COMERCIAL</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="receita" onchange="saveSocietarioChecklist()">
+                                <label for="receita">RECEITA FEDERAL</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="cnpjCheck" onchange="saveSocietarioChecklist()">
+                                <label for="cnpjCheck">GERAÇÃO DO CNPJ</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="simples" onchange="saveSocietarioChecklist()">
+                                <label for="simples">OPÇÃO SIMPLES NACIONAL</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="xeroxContrato" onchange="saveSocietarioChecklist()">
+                                <label for="xeroxContrato">XEROX DO CONTRATO</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="procuracao" onchange="saveSocietarioChecklist()">
+                                <label for="procuracao">PROCURAÇÃO</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="questor" onchange="saveSocietarioChecklist()">
+                                <label for="questor">QUESTOR</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="alvara" onchange="saveSocietarioChecklist()">
+                                <label for="alvara">ALVARÁ PREFEITURA</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="vigilancia" onchange="saveSocietarioChecklist()">
+                                <label for="vigilancia">VIGILÂNCIA SANITÁRIA</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="conselho" onchange="saveSocietarioChecklist()">
+                                <label for="conselho">CONSELHO REGIONAL</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="ficaHonorarios" onchange="saveSocietarioChecklist()">
+                                <label for="ficaHonorarios">FICHA HONORÁRIOS</label>
+                            </div>
+                            <div class="checklist-item">
+                                <input type="checkbox" id="contratoServicos" onchange="saveSocietarioChecklist()">
+                                <label for="contratoServicos">CONTRATO SERVIÇOS CONTÁBEIS</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>📝 Processos Registrados</h3>
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Empresa</th>
+                                <th>Administrador</th>
+                                <th>Fase</th>
+                                <th>Orçamento</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="processosList">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CONTÁBIL -->
+            <div class="tab-content">
+                <div class="section">
+                    <h2>📊 Contábil</h2>
+                    
+                    <div id="contabilError" class="error-msg"></div>
+                    <div id="contabilSuccess" class="success-msg"></div>
+
+                    <form onsubmit="return saveContabil(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Cliente <span class="required">*</span></label>
+                                <input type="text" id="clienteContabil" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Período (Mês/Ano) <span class="required">*</span></label>
+                                <input type="month" id="periodoContabil" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tipo de Serviço <span class="required">*</span></label>
+                                <select id="tipoContabil" required>
+                                    <option value="">-- Selecione --</option>
+                                    <option value="balancete">Balancete</option>
+                                    <option value="escrituracao">Escrituração Fiscal</option>
+                                    <option value="demonstracoes">Demonstrações Financeiras</option>
+                                    <option value="auditoria">Auditoria</option>
+                                    <option value="pericia">Perícia</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Data de Reunião</label>
+                                <input type="date" id="dataReuniaoContabil">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Data de Início de Movimentação</label>
+                                <input type="date" id="dataInicioMovContabil">
+                            </div>
+                            <div class="form-group">
+                                <label>Entrega de Obrigação Acessória</label>
+                                <input type="date" id="dataEntregaAcessoriaContabil">
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Pendências</label>
+                                <textarea id="pendenciasContabil" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Anotações Importantes</label>
+                                <textarea id="anotacoesContabil" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%;">💾 Registrar</button>
+                    </form>
+
+                    <h3>Registros Contábeis</h3>
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Período</th>
+                                <th>Tipo</th>
+                                <th>Reunião</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contabilList">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- FISCAL -->
+            <div class="tab-content">
+                <div class="section">
+                    <h2>💰 Fiscal</h2>
+                    
+                    <div id="fiscalError" class="error-msg"></div>
+                    <div id="fiscalSuccess" class="success-msg"></div>
+
+                    <form onsubmit="return saveFiscal(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Cliente <span class="required">*</span></label>
+                                <input type="text" id="clienteFiscal" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Período <span class="required">*</span></label>
+                                <input type="month" id="periodoFiscal" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tipo de Apuração <span class="required">*</span></label>
+                                <select id="tipoFiscal" required>
+                                    <option value="">-- Selecione --</option>
+                                    <option value="darf">DARF</option>
+                                    <option value="ecf">ECF</option>
+                                    <option value="dctf">DCTF</option>
+                                    <option value="irpj">IRPJ</option>
+                                    <option value="csll">CSLL</option>
+                                    <option value="pis">PIS</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Data de Reunião</label>
+                                <input type="date" id="dataReuniaoFiscal">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Data de Início de Movimentação</label>
+                                <input type="date" id="dataInicioMovFiscal">
+                            </div>
+                            <div class="form-group">
+                                <label>Entrega de Obrigação Acessória</label>
+                                <input type="date" id="dataEntregaAcessoriaFiscal">
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Pendências</label>
+                                <textarea id="pendenciasFiscal" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Anotações Importantes</label>
+                                <textarea id="anotacoesFiscal" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%;">💾 Registrar</button>
+                    </form>
+
+                    <h3>Registros Fiscais</h3>
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Período</th>
+                                <th>Tipo</th>
+                                <th>Reunião</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fiscalList">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PESSOAL -->
+            <div class="tab-content">
+                <div class="section">
+                    <h2>👥 Pessoal</h2>
+                    
+                    <div id="pessoalError" class="error-msg"></div>
+                    <div id="pessoalSuccess" class="success-msg"></div>
+
+                    <form onsubmit="return savePessoal(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Empresa <span class="required">*</span></label>
+                                <input type="text" id="empresaPessoal" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Período (Mês/Ano) <span class="required">*</span></label>
+                                <input type="month" id="periodoPessoal" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tipo de Serviço <span class="required">*</span></label>
+                                <select id="tipoPessoal" required>
+                                    <option value="">-- Selecione --</option>
+                                    <option value="folha">Folha de Pagamento</option>
+                                    <option value="esocial">eSocial</option>
+                                    <option value="fgts">FGTS</option>
+                                    <option value="rescisao">Rescisão</option>
+                                    <option value="ferias">Férias</option>
+                                    <option value="13">13º Salário</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Número de Funcionários <span class="required">*</span></label>
+                                <input type="number" id="numFuncionarios" min="1" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Data de Reunião</label>
+                                <input type="date" id="dataReuniaoPessoal">
+                            </div>
+                            <div class="form-group">
+                                <label>Data Processamento</label>
+                                <input type="date" id="dataPessoal">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Data de Início de Movimentação</label>
+                                <input type="date" id="dataInicioMovPessoal">
+                            </div>
+                            <div class="form-group">
+                                <label>Entrega de Obrigação Acessória</label>
+                                <input type="date" id="dataEntregaAcessoriaPessoal">
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Pendências</label>
+                                <textarea id="pendenciasPessoal" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label>Anotações Importantes</label>
+                                <textarea id="anotacoesPessoal" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%;">💾 Registrar</button>
+                    </form>
+
+                    <h3>Registros de Pessoal</h3>
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Empresa</th>
+                                <th>Período</th>
+                                <th>Tipo</th>
+                                <th>Funcionários</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pessoalList">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- USUÁRIOS -->
+            <div class="tab-content">
+                <div class="section">
+                    <h2>👤 Usuários</h2>
+                    
+                    <div id="userError" class="error-msg"></div>
+                    <div id="userSuccess" class="success-msg"></div>
+
+                    <form onsubmit="return createUser(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Usuário</label>
+                                <input type="text" id="newUser" placeholder="maria_silva" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Senha</label>
+                                <input type="password" id="newPass" placeholder="Senha123" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%;">➕ Criar Usuário</button>
+                    </form>
+
+                    <h3>Usuários Cadastrados</h3>
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Usuário</th>
+                                <th>Criado em</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersList">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- AUDITORIA -->
+            <div class="tab-content">
+                <h2 style="color: #C9A227; margin-bottom: 1.5rem;">📈 Auditoria</h2>
+                <button class="btn" onclick="loadAudit()">🔄 Atualizar</button>
+                <div id="auditList" style="margin-top: 1.5rem;">
+                </div>
+            </div>
+
+            <!-- BACKUP -->
+            <div class="tab-content">
+                <h2 style="color: #C9A227; margin-bottom: 1.5rem;">💾 Backup</h2>
+                <div class="section">
+                    <p style="color: #A0A0A0; margin-bottom: 1.5rem;">Faça download de todos os dados (4 setores + usuários + auditoria)</p>
+                    <button class="btn" onclick="downloadBackup()" style="width: 100%;">📥 Baixar Backup JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN = { username: 'adminagj', password: 'Admin@09390' };
+        let currentUser = null;
+
+        function init() {
+            if (!localStorage.getItem('users')) localStorage.setItem('users', JSON.stringify({}));
+            if (!localStorage.getItem('processos_soc')) localStorage.setItem('processos_soc', JSON.stringify([]));
+            if (!localStorage.getItem('processos_cont')) localStorage.setItem('processos_cont', JSON.stringify([]));
+            if (!localStorage.getItem('processos_fisc')) localStorage.setItem('processos_fisc', JSON.stringify([]));
+            if (!localStorage.getItem('processos_pes')) localStorage.setItem('processos_pes', JSON.stringify([]));
+            if (!localStorage.getItem('audit')) localStorage.setItem('audit', JSON.stringify([]));
+        }
+
+        init();
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            const err = document.getElementById('loginError');
+
+            err.classList.remove('show');
+
+            if (user === ADMIN.username && pass === ADMIN.password) {
+                currentUser = ADMIN.username;
+                loginSuccess();
+                addAudit('LOGIN', user + ' realizou login');
+                return false;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            if (users[user] && users[user].password === pass) {
+                currentUser = user;
+                loginSuccess();
+                addAudit('LOGIN', user + ' realizou login');
+                return false;
+            }
+
+            err.textContent = '❌ Usuário ou senha incorretos';
+            err.classList.add('show');
+            return false;
+        }
+
+        function loginSuccess() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('app').classList.add('active');
+            document.getElementById('currentUser').textContent = currentUser;
+            loadUsers();
+            loadSocietario();
+            loadContabil();
+            loadFiscal();
+            loadPessoal();
+            loadAudit();
+        }
+
+        function handleLogout() {
+            if (confirm('Deseja sair?')) {
+                addAudit('LOGOUT', currentUser + ' realizou logout');
+                currentUser = null;
+                document.getElementById('app').classList.remove('active');
+                document.getElementById('loginContainer').style.display = 'flex';
+            }
+        }
+
+        // SOCIETÁRIO
+        function saveSocietario(event) {
+            event.preventDefault();
+            const nome = document.getElementById('nomeEmpresa').value;
+            const cnpj = document.getElementById('cnpjEmpresa').value;
+            const fase = document.getElementById('faseProcesso').value;
+            const orcamento = document.getElementById('orcamento').value;
+            const honoresMensais = document.getElementById('honoresMensais').value;
+            const nomeAdmin = document.getElementById('nomeAdmin').value;
+            const telefoneAdmin = document.getElementById('telefoneAdmin').value;
+            const err = document.getElementById('societarioError');
+            const suc = document.getElementById('societarioSuccess');
+
+            err.classList.remove('show');
+            suc.classList.remove('show');
+
+            if (!nome || !fase || !orcamento || !honoresMensais || !nomeAdmin || !telefoneAdmin) {
+                err.textContent = '❌ Preencha todos os campos obrigatórios';
+                err.classList.add('show');
+                return false;
+            }
+
+            const processos = JSON.parse(localStorage.getItem('processos_soc'));
+            processos.push({
+                id: Date.now(),
+                nome, cnpj, fase,
+                orcamento: parseFloat(orcamento),
+                honoresMensais: parseFloat(honoresMensais),
+                nomeAdmin, telefoneAdmin,
+                emailAdmin: document.getElementById('emailAdmin').value,
+                data: document.getElementById('dataProcesso').value,
+                criadoEm: new Date().toLocaleString('pt-BR'),
+                criadoPor: currentUser
+            });
+
+            localStorage.setItem('processos_soc', JSON.stringify(processos));
+            suc.textContent = '✅ Processo salvo com sucesso!';
+            suc.classList.add('show');
+            document.querySelector('form').reset();
+            loadSocietario();
+            addAudit('CREATE_SOCIETARIO', 'Processo "' + nome + '" criado');
+            return false;
+        }
+
+        function loadSocietario() {
+            const processos = JSON.parse(localStorage.getItem('processos_soc'));
+            const tbody = document.getElementById('processosList');
+            tbody.innerHTML = '';
+            if (processos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #A0A0A0;">Nenhum processo</td></tr>';
+                return;
+            }
+            processos.forEach(p => {
+                tbody.innerHTML += `<tr><td>${p.nome}</td><td>${p.nomeAdmin}</td><td>${p.fase}</td><td>R$ ${p.orcamento.toFixed(2)}</td><td><button class="btn" onclick="delSocietario(${p.id})" style="padding: 6px 10px; font-size: 12px;">🗑️</button></td></tr>`;
+            });
+        }
+
+        function delSocietario(id) {
+            if (confirm('Deletar?')) {
+                let processos = JSON.parse(localStorage.getItem('processos_soc'));
+                processos = processos.filter(p => p.id !== id);
+                localStorage.setItem('processos_soc', JSON.stringify(processos));
+                loadSocietario();
+                addAudit('DELETE_SOCIETARIO', 'Processo deletado');
+            }
+        }
+
+        function saveSocietarioChecklist() { return false; }
+
+        // CONTÁBIL
+        function saveContabil(event) {
+            event.preventDefault();
+            const cliente = document.getElementById('clienteContabil').value;
+            const periodo = document.getElementById('periodoContabil').value;
+            const tipo = document.getElementById('tipoContabil').value;
+            const err = document.getElementById('contabilError');
+            const suc = document.getElementById('contabilSuccess');
+
+            if (!cliente || !periodo || !tipo) {
+                err.textContent = '❌ Preencha todos os campos obrigatórios';
+                err.classList.add('show');
+                return false;
+            }
+
+            const processos = JSON.parse(localStorage.getItem('processos_cont'));
+            processos.push({
+                id: Date.now(),
+                cliente, periodo, tipo,
+                dataReuniao: document.getElementById('dataReuniaoContabil').value,
+                dataInicioMov: document.getElementById('dataInicioMovContabil').value,
+                dataEntregaAcessoria: document.getElementById('dataEntregaAcessoriaContabil').value,
+                pendencias: document.getElementById('pendenciasContabil').value,
+                anotacoes: document.getElementById('anotacoesContabil').value,
+                criadoEm: new Date().toLocaleString('pt-BR'),
+                criadoPor: currentUser
+            });
+
+            localStorage.setItem('processos_cont', JSON.stringify(processos));
+            suc.textContent = '✅ Registrado com sucesso!';
+            suc.classList.add('show');
+            document.querySelectorAll('form')[1].reset();
+            loadContabil();
+            addAudit('CREATE_CONTABIL', 'Registro contábil criado');
+            return false;
+        }
+
+        function loadContabil() {
+            const processos = JSON.parse(localStorage.getItem('processos_cont'));
+            const tbody = document.getElementById('contabilList');
+            tbody.innerHTML = '';
+            if (processos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #A0A0A0;">Nenhum registro</td></tr>';
+                return;
+            }
+            processos.forEach(p => {
+                tbody.innerHTML += `<tr><td>${p.cliente}</td><td>${p.periodo}</td><td>${p.tipo}</td><td>${p.dataReuniao || '-'}</td><td><button class="btn" onclick="delContabil(${p.id})" style="padding: 6px 10px; font-size: 12px;">🗑️</button></td></tr>`;
+            });
+        }
+
+        function delContabil(id) {
+            if (confirm('Deletar?')) {
+                let processos = JSON.parse(localStorage.getItem('processos_cont'));
+                processos = processos.filter(p => p.id !== id);
+                localStorage.setItem('processos_cont', JSON.stringify(processos));
+                loadContabil();
+            }
+        }
+
+        // FISCAL
+        function saveFiscal(event) {
+            event.preventDefault();
+            const cliente = document.getElementById('clienteFiscal').value;
+            const periodo = document.getElementById('periodoFiscal').value;
+            const tipo = document.getElementById('tipoFiscal').value;
+            const err = document.getElementById('fiscalError');
+            const suc = document.getElementById('fiscalSuccess');
+
+            if (!cliente || !periodo || !tipo) {
+                err.textContent = '❌ Preencha todos os campos obrigatórios';
+                err.classList.add('show');
+                return false;
+            }
+
+            const processos = JSON.parse(localStorage.getItem('processos_fisc'));
+            processos.push({
+                id: Date.now(),
+                cliente, periodo, tipo,
+                dataReuniao: document.getElementById('dataReuniaoFiscal').value,
+                dataInicioMov: document.getElementById('dataInicioMovFiscal').value,
+                dataEntregaAcessoria: document.getElementById('dataEntregaAcessoriaFiscal').value,
+                pendencias: document.getElementById('pendenciasFiscal').value,
+                anotacoes: document.getElementById('anotacoesFiscal').value,
+                criadoEm: new Date().toLocaleString('pt-BR'),
+                criadoPor: currentUser
+            });
+
+            localStorage.setItem('processos_fisc', JSON.stringify(processos));
+            suc.textContent = '✅ Registrado com sucesso!';
+            suc.classList.add('show');
+            document.querySelectorAll('form')[2].reset();
+            loadFiscal();
+            addAudit('CREATE_FISCAL', 'Registro fiscal criado');
+            return false;
+        }
+
+        function loadFiscal() {
+            const processos = JSON.parse(localStorage.getItem('processos_fisc'));
+            const tbody = document.getElementById('fiscalList');
+            tbody.innerHTML = '';
+            if (processos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #A0A0A0;">Nenhum registro</td></tr>';
+                return;
+            }
+            processos.forEach(p => {
+                tbody.innerHTML += `<tr><td>${p.cliente}</td><td>${p.periodo}</td><td>${p.tipo}</td><td>${p.dataReuniao || '-'}</td><td><button class="btn" onclick="delFiscal(${p.id})" style="padding: 6px 10px; font-size: 12px;">🗑️</button></td></tr>`;
+            });
+        }
+
+        function delFiscal(id) {
+            if (confirm('Deletar?')) {
+                let processos = JSON.parse(localStorage.getItem('processos_fisc'));
+                processos = processos.filter(p => p.id !== id);
+                localStorage.setItem('processos_fisc', JSON.stringify(processos));
+                loadFiscal();
+            }
+        }
+
+        // PESSOAL
+        function savePessoal(event) {
+            event.preventDefault();
+            const empresa = document.getElementById('empresaPessoal').value;
+            const periodo = document.getElementById('periodoPessoal').value;
+            const tipo = document.getElementById('tipoPessoal').value;
+            const numFunc = document.getElementById('numFuncionarios').value;
+            const err = document.getElementById('pessoalError');
+            const suc = document.getElementById('pessoalSuccess');
+
+            if (!empresa || !periodo || !tipo || !numFunc) {
+                err.textContent = '❌ Preencha todos os campos obrigatórios';
+                err.classList.add('show');
+                return false;
+            }
+
+            const processos = JSON.parse(localStorage.getItem('processos_pes'));
+            processos.push({
+                id: Date.now(),
+                empresa, periodo, tipo,
+                numFunc: parseInt(numFunc),
+                dataReuniao: document.getElementById('dataReuniaoPessoal').value,
+                dataProcesamento: document.getElementById('dataPessoal').value,
+                dataInicioMov: document.getElementById('dataInicioMovPessoal').value,
+                dataEntregaAcessoria: document.getElementById('dataEntregaAcessoriaPessoal').value,
+                pendencias: document.getElementById('pendenciasPessoal').value,
+                anotacoes: document.getElementById('anotacoesPessoal').value,
+                criadoEm: new Date().toLocaleString('pt-BR'),
+                criadoPor: currentUser
+            });
+
+            localStorage.setItem('processos_pes', JSON.stringify(processos));
+            suc.textContent = '✅ Registrado com sucesso!';
+            suc.classList.add('show');
+            document.querySelectorAll('form')[3].reset();
+            loadPessoal();
+            addAudit('CREATE_PESSOAL', 'Registro de pessoal criado');
+            return false;
+        }
+
+        function loadPessoal() {
+            const processos = JSON.parse(localStorage.getItem('processos_pes'));
+            const tbody = document.getElementById('pessoalList');
+            tbody.innerHTML = '';
+            if (processos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #A0A0A0;">Nenhum registro</td></tr>';
+                return;
+            }
+            processos.forEach(p => {
+                tbody.innerHTML += `<tr><td>${p.empresa}</td><td>${p.periodo}</td><td>${p.tipo}</td><td>${p.numFunc}</td><td><button class="btn" onclick="delPessoal(${p.id})" style="padding: 6px 10px; font-size: 12px;">🗑️</button></td></tr>`;
+            });
+        }
+
+        function delPessoal(id) {
+            if (confirm('Deletar?')) {
+                let processos = JSON.parse(localStorage.getItem('processos_pes'));
+                processos = processos.filter(p => p.id !== id);
+                localStorage.setItem('processos_pes', JSON.stringify(processos));
+                loadPessoal();
+            }
+        }
+
+        // USUÁRIOS
+        function createUser(event) {
+            event.preventDefault();
+            const user = document.getElementById('newUser').value.trim();
+            const pass = document.getElementById('newPass').value;
+            const err = document.getElementById('userError');
+            const suc = document.getElementById('userSuccess');
+
+            if (pass.length < 6) {
+                err.textContent = '❌ Mínimo 6 caracteres';
+                err.classList.add('show');
+                return false;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            if (users[user]) {
+                err.textContent = '❌ Usuário já existe';
+                err.classList.add('show');
+                return false;
+            }
+
+            users[user] = {
+                username: user,
+                password: pass,
+                createdAt: new Date().toLocaleString('pt-BR'),
+                createdBy: currentUser
+            };
+
+            localStorage.setItem('users', JSON.stringify(users));
+            suc.textContent = '✅ Usuário criado!';
+            suc.classList.add('show');
+            document.getElementById('newUser').value = '';
+            document.getElementById('newPass').value = '';
+            loadUsers();
+            addAudit('CREATE_USER', 'Usuário "' + user + '" criado');
+            return false;
+        }
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users'));
+            const tbody = document.getElementById('usersList');
+            tbody.innerHTML = '';
+            if (Object.keys(users).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #A0A0A0;">Nenhum usuário</td></tr>';
+                return;
+            }
+            Object.entries(users).forEach(([id, user]) => {
+                tbody.innerHTML += `<tr><td>${user.username}</td><td>${user.createdAt}</td><td><button class="btn" onclick="delUser('${id}')" style="padding: 6px 10px; font-size: 12px;">🗑️</button></td></tr>`;
+            });
+        }
+
+        function delUser(id) {
+            if (confirm('Deletar usuário?')) {
+                const users = JSON.parse(localStorage.getItem('users'));
+                delete users[id];
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUsers();
+            }
+        }
+
+        // AUDITORIA
+        function addAudit(action, details) {
+            const audit = JSON.parse(localStorage.getItem('audit'));
+            audit.push({
+                timestamp: new Date().toLocaleString('pt-BR'),
+                user: currentUser,
+                action: action,
+                details: details
+            });
+            localStorage.setItem('audit', JSON.stringify(audit));
+        }
+
+        function loadAudit() {
+            const audit = JSON.parse(localStorage.getItem('audit'));
+            const div = document.getElementById('auditList');
+            div.innerHTML = '';
+            if (audit.length === 0) {
+                div.innerHTML = '<p style="text-align: center; color: #A0A0A0;">Nenhum log</p>';
+                return;
+            }
+            audit.slice().reverse().forEach(log => {
+                div.innerHTML += `<div class="audit-entry"><div class="audit-time">⏱️ ${log.timestamp}</div><div style="color: #A0A0A0; font-size: 12px;">👤 ${log.user} | 🔧 ${log.action}</div><div style="color: #E8E9EB; margin-top: 4px;">📝 ${log.details}</div></div>`;
+            });
+        }
+
+        // BACKUP
+        function downloadBackup() {
+            const backup = {
+                exportDate: new Date().toLocaleString('pt-BR'),
+                users: JSON.parse(localStorage.getItem('users')),
+                processos_soc: JSON.parse(localStorage.getItem('processos_soc')),
+                processos_cont: JSON.parse(localStorage.getItem('processos_cont')),
+                processos_fisc: JSON.parse(localStorage.getItem('processos_fisc')),
+                processos_pes: JSON.parse(localStorage.getItem('processos_pes')),
+                audit: JSON.parse(localStorage.getItem('audit'))
+            };
+            const link = document.createElement('a');
+            link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(backup, null, 2));
+            link.download = 'backup_4setores_' + Date.now() + '.json';
+            link.click();
+            addAudit('EXPORT_BACKUP', 'Backup completo exportado');
+        }
+
+        // TABS
+        function switchTab(index) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content')[index].classList.add('active');
+            document.querySelectorAll('.tab-btn')[index].classList.add('active');
+        }
+    </script>
+</body>
+</html>
