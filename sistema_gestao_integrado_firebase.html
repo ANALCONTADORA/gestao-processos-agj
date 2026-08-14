@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Integrada de Processos</title>
+    <script src="https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js"></script>
+    <script>
+        // Configuração Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyC6Txw8ZEcx8EZkfybNUyXWAfREFUBCrpw",
+            authDomain: "gestao-processos-agj.firebaseapp.com",
+            databaseURL: "https://gestao-processos-agj-default-rtdb.firebaseio.com",
+            projectId: "gestao-processos-agj",
+            storageBucket: "gestao-processos-agj.firebasestorage.app",
+            messagingSenderId: "387074596615",
+            appId: "1:387074596615:web:f5034dd21d887571e0afa2",
+            measurementId: "G-K7QQZHGZTL"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const firebaseDB = firebase.database();
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #001a33 0%, #003d66 50%, #00284d 100%);
+            color: #E8E9EB;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        #app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* ===== LOGIN ===== */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #001a33 0%, #003d66 50%, #00284d 100%);
+        }
+
+        .login-card {
+            background: linear-gradient(135deg, rgba(0, 26, 51, 0.98) 0%, rgba(0, 42, 76, 0.98) 100%);
+            border: 1.5px solid rgba(199, 162, 95, 0.3);
+            border-radius: 16px;
+            padding: 3rem;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+
+        .login-card h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .login-card p {
+            color: #7FB3D5;
+            margin-bottom: 2rem;
+            font-size: 13px;
+        }
+
+        .perfil-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-perfil {
+            padding: 1.2rem;
+            background: rgba(0, 60, 102, 0.5);
+            border: 1.5px solid rgba(199, 162, 95, 0.25);
+            border-radius: 10px;
+            color: #E8E9EB;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-perfil:hover {
+            border-color: rgba(199, 162, 95, 0.5);
+            background: rgba(0, 60, 102, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .btn-perfil.societario { border-left: 4px solid #A63A52; }
+        .btn-perfil.contabil { border-left: 4px solid #C9A227; }
+        .btn-perfil.fiscal { border-left: 4px solid #6BCF7F; }
+        .btn-perfil.pessoal { border-left: 4px solid #7FB3D5; }
+
+        .perfil-icon {
+            font-size: 20px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, rgba(0, 26, 51, 0.95) 0%, rgba(0, 60, 102, 0.95) 100%);
+            border-bottom: 2px solid rgba(199, 162, 95, 0.3);
+            padding: 1.2rem 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .perfil-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(199, 162, 95, 0.2);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(199, 162, 95, 0.3);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .perfil-badge-icon {
+            font-size: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-sair {
+            padding: 0.6rem 1.2rem;
+            background: rgba(166, 58, 82, 0.3);
+            border: 1px solid rgba(166, 58, 82, 0.5);
+            color: #FF8787;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-sair:hover {
+            background: rgba(166, 58, 82, 0.5);
+        }
+
+        /* ===== TABS ===== */
+        .tabs-container {
+            background: rgba(0, 26, 51, 0.6);
+            border-bottom: 1px solid rgba(199, 162, 95, 0.15);
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .tab-button {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            color: #7FB3D5;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            transition: color 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button:hover {
+            color: #C9A227;
+        }
+
+        .tab-button.active {
+            color: #C9A227;
+            border-bottom-color: #C9A227;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #001a33 0%, #003d66 50%, #00284d 100%);
+        }
+
+        .main-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #C9A227 0%, #E8D65F 100%);
+            border-radius: 10px;
+        }
+
+        .content-wrapper {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ===== FILTROS ===== */
+        .filtros {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-filtro {
+            padding: 0.6rem 1.2rem;
+            background: rgba(0, 60, 102, 0.5);
+            color: #7FB3D5;
+            border: 1.5px solid rgba(199, 162, 95, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-filtro:hover {
+            border-color: rgba(199, 162, 95, 0.4);
+            background: rgba(0, 60, 102, 0.7);
+        }
+
+        .btn-filtro.active {
+            background: linear-gradient(135deg, #A63A52 0%, #D94B6B 100%);
+            color: white;
+            border-color: #D94B6B;
+        }
+
+        /* ===== CARDS ===== */
+        .grid-processos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card-processo {
+            background: linear-gradient(135deg, rgba(0, 60, 102, 0.6) 0%, rgba(0, 42, 76, 0.6) 100%);
+            border: 1.5px solid rgba(199, 162, 95, 0.25);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .card-processo::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(166, 58, 82, 0.1) 0%, transparent 70%);
+        }
+
+        .card-processo:hover {
+            border-color: rgba(199, 162, 95, 0.5);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(166, 58, 82, 0.25);
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-titulo h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #E8E9EB;
+        }
+
+        .card-titulo p {
+            font-size: 11px;
+            color: #7FB3D5;
+        }
+
+        .card-badge {
+            font-size: 10px;
+            background: rgba(107, 199, 127, 0.2);
+            color: #6BCF7F;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-weight: 700;
+            border: 1px solid rgba(107, 199, 127, 0.3);
+            text-transform: uppercase;
+        }
+
+        .card-info {
+            font-size: 11px;
+            color: #7FB3D5;
+            line-height: 1.6;
+        }
+
+        .card-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 6px 0;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(199, 162, 95, 0.1);
+        }
+
+        .card-info-label {
+            font-weight: 600;
+            color: #C9A227;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #7FB3D5;
+        }
+
+        .empty-state .emoji {
+            font-size: 48px;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== MODAIS ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(8px);
+            padding: 1rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(0, 26, 51, 0.98) 0%, rgba(0, 42, 76, 0.98) 100%);
+            border-radius: 14px;
+            border: 1.5px solid rgba(199, 162, 95, 0.3);
+            max-width: 750px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1.5px solid rgba(199, 162, 95, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #E8E9EB;
+            margin-bottom: 6px;
+        }
+
+        .modal-header p {
+            font-size: 12px;
+            color: #7FB3D5;
+        }
+
+        .modal-close {
+            font-size: 28px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #7FB3D5;
+            transition: all 0.2s;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        .modal-close:hover {
+            color: #E8E9EB;
+            background: rgba(199, 162, 95, 0.1);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-body::-webkit-scrollbar-thumb {
+            background: rgba(199, 162, 95, 0.3);
+            border-radius: 4px;
+        }
+
+        /* ===== FORM ===== */
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #C9A227;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 0.5rem;
+            border-bottom: 1.5px solid rgba(199, 162, 95, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #7FB3D5;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(0, 26, 51, 0.8);
+            border: 1.5px solid rgba(199, 162, 95, 0.25);
+            border-radius: 6px;
+            color: #E8E9EB;
+            font-size: 12px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: rgba(199, 162, 95, 0.6);
+            background: rgba(0, 26, 51, 0.9);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: rgba(0, 60, 102, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #C9A227;
+        }
+
+        .checkbox-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 12px;
+            color: #E8E9EB;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 2rem;
+        }
+
+        .btn-primary, .btn-secondary, .btn-success, .btn-danger {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #A63A52 0%, #D94B6B 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(166, 58, 82, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #7FB3D5;
+            border: 1.5px solid rgba(199, 162, 95, 0.25);
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(199, 162, 95, 0.5);
+            background: rgba(199, 162, 95, 0.08);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #6BCF7F 0%, #5BA36D 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF6B6B 0%, #E63946 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        .info-box {
+            background: rgba(0, 60, 102, 0.4);
+            border: 1px solid rgba(199, 162, 95, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .info-row .label {
+            color: #7FB3D5;
+            font-weight: 600;
+        }
+
+        .info-row .value {
+            color: #E8E9EB;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .grid-processos {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs-container {
+                overflow-x: auto;
+            }
+
+            .perfil-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        class GestorProcessosIntegrado {
+            constructor() {
+                this.perfil = null;
+                this.processos = [];
+                this.abaSelecionada = 'abertos';
+                this.processoAberto = null;
+                this.modalNovoAberto = false;
+                this.sincronizandoComFirebase = false;
+                
+                // Carregar dados e configurar listener
+                this.inicializarComFirebase();
+            }
+
+            async inicializarComFirebase() {
+                // Carregar dados iniciais
+                this.processos = await this.carregarDados();
+                this.render();
+                this.attachEventListeners();
+
+                // Configurar listener para sincronização em tempo real
+                firebaseDB.ref('processos').on('value', (snapshot) => {
+                    // Evitar atualizar se fomos nós que salvamos
+                    if (!this.sincronizandoComFirebase) {
+                        const dados = snapshot.val();
+                        if (dados) {
+                            this.processos = dados;
+                            this.render();
+                        }
+                    }
+                    this.sincronizandoComFirebase = false;
+                });
+            }
+
+            async carregarDados() {
+                try {
+                    const snapshot = await firebaseDB.ref('processos').get();
+                    if (snapshot.exists()) {
+                        return snapshot.val() || [];
+                    }
+                    return [];
+                } catch (error) {
+                    console.error('Erro ao carregar dados do Firebase:', error);
+                    return [];
+                }
+            }
+
+            salvarDados() {
+                try {
+                    this.sincronizandoComFirebase = true;
+                    firebaseDB.ref('processos').set(this.processos);
+                } catch (error) {
+                    console.error('Erro ao salvar dados no Firebase:', error);
+                    this.sincronizandoComFirebase = false;
+                }
+            }
+
+            perfis = {
+                societario: {
+                    nome: 'Societário',
+                    icon: '👔',
+                    cor: '#A63A52',
+                    desc: 'Gestão de Responsáveis e Administradores'
+                },
+                contabil: {
+                    nome: 'Contábil',
+                    icon: '📊',
+                    cor: '#C9A227',
+                    desc: 'Declarações e Obrigações Acessórias'
+                },
+                fiscal: {
+                    nome: 'Fiscal',
+                    icon: '📋',
+                    cor: '#6BCF7F',
+                    desc: 'Tributos e Contribuições'
+                },
+                pessoal: {
+                    nome: 'Pessoal',
+                    icon: '👥',
+                    cor: '#7FB3D5',
+                    desc: 'eSocial e Folha de Pagamento'
+                }
+            };
+
+            setores = [
+                { id: 'societario', nome: 'Societário' },
+                { id: 'contabil', nome: 'Contábil' },
+                { id: 'fiscal', nome: 'Fiscal' },
+                { id: 'pessoal', nome: 'Pessoal' }
+            ];
+
+            abrirPerfil(perfil) {
+                this.perfil = perfil;
+                this.render();
+            }
+
+            sairPerfil() {
+                this.perfil = null;
+                this.abaSelecionada = 'abertos';
+                this.processoAberto = null;
+                this.render();
+            }
+
+            abrirModalNovo() {
+                this.modalNovoAberto = true;
+                this.render();
+            }
+
+            fecharModalNovo() {
+                this.modalNovoAberto = false;
+                this.render();
+            }
+
+            salvarNovoProcesso() {
+                const nome = document.getElementById('novo-nome')?.value;
+                const cnpj = document.getElementById('novo-cnpj')?.value;
+                const responsavel = document.getElementById('novo-responsavel')?.value;
+
+                if (!nome) {
+                    alert('Por favor, preencha o nome da empresa');
+                    return;
+                }
+
+                const agora = new Date();
+                const novoProcesso = {
+                    id: Date.now(),
+                    nome,
+                    cnpj: cnpj || '—',
+                    responsavel: responsavel || '—',
+                    status: 'aberto',
+                    dataCriacao: agora.toISOString(),
+                    dataFinalizacao: null,
+                    setores: {
+                        societario: {
+                            faseProcessual: 'Análise Inicial',
+                            pendencias: [],
+                            administradores: [],
+                            dataAberturaSociedade: '',
+                            dataAlteracaoSociedade: '',
+                            contratoServicosAssinado: false,
+                            dataContratoServicos: '',
+                            situacoesEspeciais: '',
+                            status: 'aberto'
+                        },
+                        contabil: {
+                            declaracoes: [],
+                            feito: [],
+                            reuniaoCliente: '',
+                            situacoesEspeciais: '',
+                            dataInicioRotina: '',
+                            dataAbertura: '',
+                            anotacoes: '',
+                            status: 'aberto'
+                        },
+                        fiscal: {
+                            declaracoes: [],
+                            feito: [],
+                            reuniaoCliente: '',
+                            situacoesEspeciais: '',
+                            dataInicioRotina: '',
+                            dataAbertura: '',
+                            anotacoes: '',
+                            status: 'aberto'
+                        },
+                        pessoal: {
+                            declaracoes: [],
+                            feito: [],
+                            reuniaoCliente: '',
+                            situacoesEspeciais: '',
+                            dataInicioRotina: '',
+                            dataAbertura: '',
+                            anotacoes: '',
+                            status: 'aberto'
+                        }
+                    }
+                };
+
+                this.processos.push(novoProcesso);
+                this.salvarDados();
+                this.modalNovoAberto = false;
+                this.render();
+            }
+
+            abrirProcesso(processId) {
+                this.processoAberto = this.processos.find(p => p.id === processId);
+                this.render();
+            }
+
+            fecharProcesso() {
+                this.processoAberto = null;
+                this.render();
+            }
+
+            atualizarDados(processId, campo, valor) {
+                const proc = this.processos.find(p => p.id === processId);
+                if (proc) {
+                    if (this.perfil === 'societario') {
+                        proc.setores.societario[campo] = valor;
+                    } else {
+                        proc.setores[this.perfil][campo] = valor;
+                    }
+                    this.salvarDados();
+                    this.render();
+                }
+            }
+
+            salvarDataComDelay(elemento) {
+                const processId = parseInt(elemento.dataset.id);
+                const campo = elemento.dataset.field;
+                const valor = elemento.value;
+                
+                setTimeout(() => {
+                    this.atualizarDados(processId, campo, valor);
+                }, 100);
+            }
+
+            salvarDataSocietario(processId, campo) {
+                let prefixo = '';
+                if (campo === 'dataAberturaSociedade') prefixo = 'abertura';
+                if (campo === 'dataAlteracaoSociedade') prefixo = 'alteracao';
+                if (campo === 'dataContratoServicos') prefixo = 'contrato';
+
+                const dia = document.getElementById(`dia-${prefixo}-${processId}`)?.value || '';
+                const mes = document.getElementById(`mes-${prefixo}-${processId}`)?.value || '';
+                const ano = document.getElementById(`ano-${prefixo}-${processId}`)?.value || '';
+
+                if (dia && mes && ano) {
+                    const diaStr = String(dia).padStart(2, '0');
+                    const mesStr = String(mes).padStart(2, '0');
+                    const dataISO = `${ano}-${mesStr}-${diaStr}`;
+                    this.atualizarDados(processId, campo, dataISO);
+                }
+            }
+
+            salvarDataOutrosSetores(processId, campo) {
+                let prefixo = '';
+                if (campo === 'dataAbertura') prefixo = 'abertura';
+                if (campo === 'reuniaoCliente') prefixo = 'reuniao';
+                if (campo === 'dataInicioRotina') prefixo = 'rotina';
+
+                const dia = document.getElementById(`dia-${prefixo}-${processId}`)?.value || '';
+                const mes = document.getElementById(`mes-${prefixo}-${processId}`)?.value || '';
+                const ano = document.getElementById(`ano-${prefixo}-${processId}`)?.value || '';
+
+                if (dia && mes && ano) {
+                    const diaStr = String(dia).padStart(2, '0');
+                    const mesStr = String(mes).padStart(2, '0');
+                    const dataISO = `${ano}-${mesStr}-${diaStr}`;
+                    this.atualizarDados(processId, campo, dataISO);
+                }
+            }
+
+            finalizarProcesso(processId) {
+                const proc = this.processos.find(p => p.id === processId);
+                if (proc) {
+                    // Marca apenas o setor atual como finalizado
+                    proc.setores[this.perfil].status = 'finalizado';
+                    proc.setores[this.perfil].dataFinalizacao = new Date().toISOString();
+                    
+                    // Verifica se TODOS os setores foram finalizados
+                    const setoresAtivos = ['societario', 'contabil', 'fiscal', 'pessoal'];
+                    const todosFinal = setoresAtivos.every(s => proc.setores[s]?.status === 'finalizado');
+                    
+                    // Se todos finalizaram, marca o processo como finalizado
+                    if (todosFinal) {
+                        proc.status = 'finalizado';
+                        proc.dataFinalizacao = new Date().toISOString();
+                    }
+                    
+                    this.salvarDados();
+                    this.processoAberto = null;
+                    this.render();
+                }
+            }
+
+            removerProcesso(processId) {
+                if (!confirm('⚠️ ATENÇÃO!\n\nVocê está prestes a DELETAR este processo.\nEsta ação NÃO pode ser desfeita!\n\nTem certeza?')) {
+                    return;
+                }
+
+                const proc = this.processos.find(p => p.id === processId);
+                if (proc) {
+                    const nomePrc = proc.nome;
+                    this.processos = this.processos.filter(p => p.id !== processId);
+                    this.salvarDados();
+                    this.processoAberto = null;
+                    alert(`✅ Processo "${nomePrc}" foi deletado com sucesso!`);
+                    this.render();
+                }
+            }
+
+            excluirProcesso(processId) {
+                return this.removerProcesso(processId);
+            }
+
+            calcularTempoDecorrido(dataCriacao, dataFinalizacao) {
+                const inicio = new Date(dataCriacao);
+                const fim = dataFinalizacao ? new Date(dataFinalizacao) : new Date();
+                const diffMs = fim - inicio;
+                const diffDias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                const diffHoras = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                
+                if (diffDias > 0) {
+                    return `${diffDias}d ${diffHoras}h`;
+                } else {
+                    return `${diffHoras}h`;
+                }
+            }
+
+            formatarDataBR(dataISO) {
+                if (!dataISO) return '—';
+                const data = new Date(dataISO);
+                return data.toLocaleDateString('pt-BR');
+            }
+
+            render() {
+                const app = document.getElementById('app');
+
+                if (!this.perfil) {
+                    app.innerHTML = this.renderLogin();
+                } else {
+                    app.innerHTML = this.renderDashboard();
+                }
+
+                this.attachEventListeners();
+            }
+
+            renderLogin() {
+                return `
+                    <div class="login-container">
+                        <div class="login-card">
+                            <h1>⚖️ GESTÃO INTEGRADA</h1>
+                            <p>Sistema de Processos de Legalização</p>
+                            <div class="perfil-buttons">
+                                ${Object.entries(this.perfis).map(([key, p]) => `
+                                    <button class="btn-perfil ${key}" onclick="app.abrirPerfil('${key}')">
+                                        <span class="perfil-icon">${p.icon}</span>
+                                        <div>${p.nome}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderDashboard() {
+                const p = this.perfis[this.perfil];
+                const processosFiltrados = this.abaSelecionada === 'abertos'
+                    ? this.processos.filter(pr => pr.status === 'aberto')
+                    : this.processos.filter(pr => pr.status === 'finalizado');
+
+                return `
+                    <div class="header">
+                        <div class="header-content">
+                            <div class="header-left">
+                                <div class="perfil-badge">
+                                    <span class="perfil-badge-icon">${p.icon}</span>
+                                    ${p.nome}
+                                </div>
+                                <div class="header-title">
+                                    <h1>${p.desc}</h1>
+                                </div>
+                            </div>
+                            <div class="header-right">
+                                <button class="btn-sair" onclick="app.sairPerfil()">Sair</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${this.processoAberto ? '' : `
+                        <div class="tabs-container">
+                            <button class="tab-button ${this.abaSelecionada === 'abertos' ? 'active' : ''}" 
+                                onclick="app.abaSelecionada = 'abertos'; app.render()">
+                                ● Em Andamento (${this.processos.filter(p => p.status === 'aberto').length})
+                            </button>
+                            <button class="tab-button ${this.abaSelecionada === 'finalizados' ? 'active' : ''}" 
+                                onclick="app.abaSelecionada = 'finalizados'; app.render()">
+                                ✓ Finalizados (${this.processos.filter(p => p.status === 'finalizado').length})
+                            </button>
+                        </div>
+                    `}
+
+                    <div class="main-content">
+                        <div class="content-wrapper">
+                            ${this.modalNovoAberto ? this.renderModalNovo() : ''}
+
+                    ${!this.processoAberto ? `
+                                <div class="filtros">
+                                    <button class="btn-filtro active" style="background: linear-gradient(135deg, ${p.cor} 0%, ${p.cor}99 100%); border-color: ${p.cor}; color: white;" onclick="app.abrirModalNovo()">
+                                        + Novo Processo
+                                    </button>
+                                </div>
+
+                                ${processosFiltrados.length > 0 ? `
+                                    <div class="grid-processos">
+                                        ${processosFiltrados.map(proc => this.renderCardProcesso(proc)).join('')}
+                                    </div>
+                                ` : `
+                                    <div class="empty-state">
+                                        <div class="emoji">📭</div>
+                                        <p>Nenhum processo ${this.abaSelecionada === 'abertos' ? 'em andamento' : 'finalizado'}</p>
+                                    </div>
+                                `}
+                            ` : this.renderDetalheProcesso()}
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderCardProcesso(proc) {
+                const dados = proc.setores[this.perfil] || {};
+                const tempoDecorrido = this.calcularTempoDecorrido(proc.dataCriacao, proc.dataFinalizacao);
+                return `
+                    <div class="card-processo" onclick="app.abrirProcesso(${proc.id})">
+                        <div class="card-content">
+                            <div class="card-header">
+                                <div class="card-titulo">
+                                    <h3>${proc.nome}</h3>
+                                    <p>${proc.cnpj}</p>
+                                </div>
+                                <div class="card-badge">${proc.status === 'aberto' ? '● Ativo' : '✓ Finalizado'}</div>
+                            </div>
+
+                            <div class="card-info">
+                                ${this.perfil === 'societario' ? `
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Responsável:</span>
+                                        <span>${proc.responsavel}</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Fase:</span>
+                                        <span>${dados.faseProcessual || '—'}</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Pendências:</span>
+                                        <span>${(dados.pendencias || []).length} item(ns)</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Abertura Empresa:</span>
+                                        <span>${dados.dataAberturaSociedade ? new Date(dados.dataAberturaSociedade).toLocaleDateString('pt-BR') : '—'}</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Contrato Serviços:</span>
+                                        <span style="color: ${dados.contratoServicosAssinado ? '#6BCF7F' : '#FF8787'}; font-weight: 700;">
+                                            ${dados.contratoServicosAssinado ? '✓ Assinado' : '✗ Não Assinado'}
+                                        </span>
+                                    </div>
+                                ` : `
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Declarações:</span>
+                                        <span>${(dados.declaracoes || []).length}</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Realizadas:</span>
+                                        <span>${(dados.feito || []).length}</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Reunião:</span>
+                                        <span>${dados.reuniaoCliente || '—'}</span>
+                                    </div>
+                                    <div class="card-info-row">
+                                        <span class="card-info-label">Abertura/Alt:</span>
+                                        <span>${dados.dataAbertura ? new Date(dados.dataAbertura).toLocaleDateString('pt-BR') : '—'}</span>
+                                    </div>
+                                `}
+                                <div class="card-info-row" style="border-top: 1px solid rgba(199, 162, 95, 0.2); margin-top: 8px; padding-top: 8px;">
+                                    <span class="card-info-label">⏱ Tempo Decorrido:</span>
+                                    <span style="color: #C9A227; font-weight: 700;">${tempoDecorrido}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderModalNovo() {
+                return `
+                    <div class="modal-overlay visible">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div>
+                                    <h2>Novo Processo</h2>
+                                    <p>Preencha os dados para criar um novo processo</p>
+                                </div>
+                                <button class="modal-close" onclick="app.fecharModalNovo()">×</button>
+                            </div>
+
+                            <div class="modal-body">
+                                <div class="form-section">
+                                    <div class="form-group">
+                                        <label class="form-label">Nome da Empresa *</label>
+                                        <input type="text" class="form-input" id="novo-nome" placeholder="Digite o nome da empresa" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">CNPJ</label>
+                                        <input type="text" class="form-input" id="novo-cnpj" placeholder="00.000.000/0000-00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Responsável</label>
+                                        <input type="text" class="form-input" id="novo-responsavel" placeholder="Nome do responsável">
+                                    </div>
+                                </div>
+
+                                <div class="btn-group">
+                                    <button class="btn-primary" onclick="app.salvarNovoProcesso()">✓ Criar Processo</button>
+                                    <button class="btn-secondary" onclick="app.fecharModalNovo()">Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderDetalheProcesso() {
+                const proc = this.processoAberto;
+                const dados = proc.setores[this.perfil] || {};
+                const tempoDecorrido = this.calcularTempoDecorrido(proc.dataCriacao, proc.dataFinalizacao);
+                const dataCriacaoBR = this.formatarDataBR(proc.dataCriacao);
+                const dataFinalizacaoBR = proc.dataFinalizacao ? this.formatarDataBR(proc.dataFinalizacao) : '—';
+
+                return `
+                    <div class="modal-overlay visible">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <div>
+                                    <h2>${proc.nome}</h2>
+                                    <p>${proc.cnpj}</p>
+                                </div>
+                                <button class="modal-close" onclick="app.fecharProcesso()">×</button>
+                            </div>
+
+                            <div class="modal-body">
+                                <div class="info-box" style="background: linear-gradient(135deg, rgba(199, 162, 95, 0.15) 0%, rgba(199, 162, 95, 0.05) 100%); border: 1.5px solid rgba(199, 162, 95, 0.3);">
+                                    <div class="info-row">
+                                        <span class="label">Abertura do Processo:</span>
+                                        <span class="value">${dataCriacaoBR}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="label">Finalização do Processo:</span>
+                                        <span class="value">${dataFinalizacaoBR}</span>
+                                    </div>
+                                    <div class="info-row" style="border-top: 1px solid rgba(199, 162, 95, 0.2); margin-top: 8px; padding-top: 8px;">
+                                        <span class="label" style="color: #C9A227; font-weight: 700;">⏱ Tempo Decorrido:</span>
+                                        <span class="value" style="color: #C9A227; font-weight: 700; font-size: 14px;">${tempoDecorrido}</span>
+                                    </div>
+                                </div>
+
+                                <div class="info-box" style="background: linear-gradient(135deg, rgba(107, 207, 127, 0.1) 0%, rgba(107, 207, 127, 0.05) 100%); border: 1.5px solid rgba(107, 207, 127, 0.3); margin-bottom: 1.5rem;">
+                                    <div style="font-weight: 700; color: #6BCF7F; margin-bottom: 1rem; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;">📊 Status dos Setores</div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                        <div style="background: ${proc.setores.societario?.status === 'finalizado' ? 'rgba(107, 207, 127, 0.2)' : 'rgba(199, 162, 95, 0.1)'}; border-left: 4px solid ${proc.setores.societario?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'}; padding: 0.75rem; border-radius: 4px;">
+                                            <div style="font-weight: 700; color: ${proc.setores.societario?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'};">Societário</div>
+                                            <div style="font-size: 11px; color: #7FB3D5; margin-top: 0.25rem;">${proc.setores.societario?.status === 'finalizado' ? '✅ Finalizado' : '🔄 Em Andamento'}</div>
+                                        </div>
+                                        <div style="background: ${proc.setores.contabil?.status === 'finalizado' ? 'rgba(107, 207, 127, 0.2)' : 'rgba(199, 162, 95, 0.1)'}; border-left: 4px solid ${proc.setores.contabil?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'}; padding: 0.75rem; border-radius: 4px;">
+                                            <div style="font-weight: 700; color: ${proc.setores.contabil?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'};">Contábil</div>
+                                            <div style="font-size: 11px; color: #7FB3D5; margin-top: 0.25rem;">${proc.setores.contabil?.status === 'finalizado' ? '✅ Finalizado' : '🔄 Em Andamento'}</div>
+                                        </div>
+                                        <div style="background: ${proc.setores.fiscal?.status === 'finalizado' ? 'rgba(107, 207, 127, 0.2)' : 'rgba(199, 162, 95, 0.1)'}; border-left: 4px solid ${proc.setores.fiscal?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'}; padding: 0.75rem; border-radius: 4px;">
+                                            <div style="font-weight: 700; color: ${proc.setores.fiscal?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'};">Fiscal</div>
+                                            <div style="font-size: 11px; color: #7FB3D5; margin-top: 0.25rem;">${proc.setores.fiscal?.status === 'finalizado' ? '✅ Finalizado' : '🔄 Em Andamento'}</div>
+                                        </div>
+                                        <div style="background: ${proc.setores.pessoal?.status === 'finalizado' ? 'rgba(107, 207, 127, 0.2)' : 'rgba(199, 162, 95, 0.1)'}; border-left: 4px solid ${proc.setores.pessoal?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'}; padding: 0.75rem; border-radius: 4px;">
+                                            <div style="font-weight: 700; color: ${proc.setores.pessoal?.status === 'finalizado' ? '#6BCF7F' : '#C9A227'};">Pessoal</div>
+                                            <div style="font-size: 11px; color: #7FB3D5; margin-top: 0.25rem;">${proc.setores.pessoal?.status === 'finalizado' ? '✅ Finalizado' : '🔄 Em Andamento'}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                ${this.perfil === 'societario' ? this.renderFormSocietario(proc, dados) : this.renderFormOutrosSetores(proc, dados)}
+
+                                <div class="btn-group">
+                                    ${proc.status === 'aberto' ? `
+                                        <button class="btn-success" onclick="app.finalizarProcesso(${proc.id})">✓ Finalizar Processo</button>
+                                    ` : ''}
+                                    <button class="btn-secondary" onclick="app.fecharProcesso()">Fechar</button>
+                                    <button class="btn-danger" onclick="app.excluirProcesso(${proc.id})">🗑 Excluir Processo</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderFormSocietario(proc, dados) {
+                return `
+                    <div class="form-section">
+                        <div class="form-section-title">Fase Processual</div>
+                        <div class="form-group">
+                            <label class="form-label">Selecione a fase:</label>
+                            <select class="form-select"
+                                onchange="app.atualizarDados(${proc.id}, 'faseProcessual', this.value)">
+                                <option value="Análise Inicial" ${dados.faseProcessual === 'Análise Inicial' ? 'selected' : ''}>Análise Inicial</option>
+                                <option value="Levantamento de Dados" ${dados.faseProcessual === 'Levantamento de Dados' ? 'selected' : ''}>Levantamento de Dados</option>
+                                <option value="Processamento" ${dados.faseProcessual === 'Processamento' ? 'selected' : ''}>Processamento</option>
+                                <option value="Aprovação" ${dados.faseProcessual === 'Aprovação' ? 'selected' : ''}>Aprovação</option>
+                                <option value="Finalização" ${dados.faseProcessual === 'Finalização' ? 'selected' : ''}>Finalização</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Administradores</div>
+                        <div class="form-group">
+                            <label class="form-label">Nome do Administrador:</label>
+                            <input type="text" class="form-input" placeholder="Digite o nome" id="admin-input">
+                            <button class="btn-primary" style="margin-top: 0.5rem;" onclick="
+                                const input = document.getElementById('admin-input');
+                                if (input.value) {
+                                    const proc = app.processoAberto;
+                                    if (!proc.setores.societario.administradores) proc.setores.societario.administradores = [];
+                                    proc.setores.societario.administradores.push(input.value);
+                                    app.salvarDados();
+                                    input.value = '';
+                                    app.render();
+                                    app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                }
+                            ">+ Adicionar</button>
+                        </div>
+                        <div class="checkbox-group">
+                            ${(dados.administradores || []).map((adm, idx) => `
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="adm-${idx}">
+                                    <label for="adm-${idx}">${adm}</label>
+                                    <button style="margin-left: auto; padding: 0.3rem 0.6rem; background: rgba(255, 107, 107, 0.2); border: 1px solid rgba(255, 107, 107, 0.3); color: #FF8787; border-radius: 4px; cursor: pointer; font-size: 10px;" onclick="
+                                        const proc = app.processoAberto;
+                                        proc.setores.societario.administradores.splice(${idx}, 1);
+                                        app.salvarDados();
+                                        app.render();
+                                        app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                    ">Remover</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Pendências</div>
+                        <div class="form-group">
+                            <label class="form-label">Descrição da Pendência:</label>
+                            <input type="text" class="form-input" placeholder="Digite a pendência" id="pend-input">
+                            <button class="btn-primary" style="margin-top: 0.5rem;" onclick="
+                                const input = document.getElementById('pend-input');
+                                if (input.value) {
+                                    const proc = app.processoAberto;
+                                    if (!proc.setores.societario.pendencias) proc.setores.societario.pendencias = [];
+                                    proc.setores.societario.pendencias.push({
+                                        texto: input.value,
+                                        concluida: false
+                                    });
+                                    app.salvarDados();
+                                    input.value = '';
+                                    app.render();
+                                    app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                }
+                            ">+ Adicionar</button>
+                        </div>
+                        <div class="checkbox-group">
+                            ${(dados.pendencias || []).map((pend, idx) => `
+                                <div class="checkbox-item">
+                                    <input type="checkbox" ${pend.concluida ? 'checked' : ''} 
+                                        onchange="
+                                            const proc = app.processoAberto;
+                                            proc.setores.societario.pendencias[${idx}].concluida = this.checked;
+                                            app.salvarDados();
+                                            app.render();
+                                            app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                        ">
+                                    <label style="text-decoration: ${pend.concluida ? 'line-through' : 'none'}; opacity: ${pend.concluida ? '0.6' : '1'};">${pend.texto}</label>
+                                    <button style="margin-left: auto; padding: 0.3rem 0.6rem; background: rgba(255, 107, 107, 0.2); border: 1px solid rgba(255, 107, 107, 0.3); color: #FF8787; border-radius: 4px; cursor: pointer; font-size: 10px;" onclick="
+                                        const proc = app.processoAberto;
+                                        proc.setores.societario.pendencias.splice(${idx}, 1);
+                                        app.salvarDados();
+                                        app.render();
+                                        app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                    ">Remover</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Datas de Abertura/Alteração</div>
+                        <div class="form-group">
+                            <label class="form-label">Data de Abertura da Sociedade:</label>
+                            <div style="display: grid; grid-template-columns: 60px 60px 90px; gap: 8px;">
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Dia</label>
+                                    <input type="number" class="form-input" placeholder="DD" min="1" max="31"
+                                        id="dia-abertura-${proc.id}"
+                                        value="${dados.dataAberturaSociedade ? dados.dataAberturaSociedade.split('-')[2] : ''}"
+                                        onchange="app.salvarDataSocietario(${proc.id}, 'dataAberturaSociedade')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Mês</label>
+                                    <input type="number" class="form-input" placeholder="MM" min="1" max="12"
+                                        id="mes-abertura-${proc.id}"
+                                        value="${dados.dataAberturaSociedade ? dados.dataAberturaSociedade.split('-')[1] : ''}"
+                                        onchange="app.salvarDataSocietario(${proc.id}, 'dataAberturaSociedade')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Ano</label>
+                                    <input type="number" class="form-input" placeholder="YYYY" min="1900" max="2100"
+                                        id="ano-abertura-${proc.id}"
+                                        value="${dados.dataAberturaSociedade ? dados.dataAberturaSociedade.split('-')[0] : ''}"
+                                        onchange="app.salvarDataSocietario(${proc.id}, 'dataAberturaSociedade')">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Data de Alteração Societária (se houver):</label>
+                            <div style="display: grid; grid-template-columns: 60px 60px 90px; gap: 8px;">
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Dia</label>
+                                    <input type="number" class="form-input" placeholder="DD" min="1" max="31"
+                                        id="dia-alteracao-${proc.id}"
+                                        value="${dados.dataAlteracaoSociedade ? dados.dataAlteracaoSociedade.split('-')[2] : ''}"
+                                        onchange="app.salvarDataSocietario(${proc.id}, 'dataAlteracaoSociedade')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Mês</label>
+                                    <input type="number" class="form-input" placeholder="MM" min="1" max="12"
+                                        id="mes-alteracao-${proc.id}"
+                                        value="${dados.dataAlteracaoSociedade ? dados.dataAlteracaoSociedade.split('-')[1] : ''}"
+                                        onchange="app.salvarDataSocietario(${proc.id}, 'dataAlteracaoSociedade')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Ano</label>
+                                    <input type="number" class="form-input" placeholder="YYYY" min="1900" max="2100"
+                                        id="ano-alteracao-${proc.id}"
+                                        value="${dados.dataAlteracaoSociedade ? dados.dataAlteracaoSociedade.split('-')[0] : ''}"
+                                        onchange="app.salvarDataSocietario(${proc.id}, 'dataAlteracaoSociedade')">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Contrato de Prestação de Serviços Contábeis</div>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" 
+                                id="contrato-assinado-${proc.id}"
+                                ${dados.contratoServicosAssinado ? 'checked' : ''} 
+                                onchange="app.atualizarDados(${proc.id}, 'contratoServicosAssinado', this.checked)"
+                                style="width: 20px; height: 20px; cursor: pointer;">
+                            <label for="contrato-assinado-${proc.id}" class="form-label" style="margin: 0; cursor: pointer;">
+                                ✓ Contrato de Prestação de Serviços Contábeis Assinado
+                            </label>
+                        </div>
+                        ${dados.contratoServicosAssinado ? `
+                            <div class="form-group">
+                                <label class="form-label">Data da Assinatura do Contrato:</label>
+                                <div style="display: grid; grid-template-columns: 60px 60px 90px; gap: 8px;">
+                                    <div>
+                                        <label style="font-size: 10px; color: #C9A227;">Dia</label>
+                                        <input type="number" class="form-input" placeholder="DD" min="1" max="31"
+                                            id="dia-contrato-${proc.id}"
+                                            value="${dados.dataContratoServicos ? new Date(dados.dataContratoServicos).getDate() : ''}"
+                                            onchange="app.salvarDataSocietario(${proc.id}, 'dataContratoServicos')">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 10px; color: #C9A227;">Mês</label>
+                                        <input type="number" class="form-input" placeholder="MM" min="1" max="12"
+                                            id="mes-contrato-${proc.id}"
+                                            value="${dados.dataContratoServicos ? new Date(dados.dataContratoServicos).getMonth() + 1 : ''}"
+                                            onchange="app.salvarDataSocietario(${proc.id}, 'dataContratoServicos')">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 10px; color: #C9A227;">Ano</label>
+                                        <input type="number" class="form-input" placeholder="YYYY" min="1900" max="2100"
+                                            id="ano-contrato-${proc.id}"
+                                            value="${dados.dataContratoServicos ? new Date(dados.dataContratoServicos).getFullYear() : ''}"
+                                            onchange="app.salvarDataSocietario(${proc.id}, 'dataContratoServicos')">
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Situações Especiais</div>
+                        <div class="form-group">
+                            <label class="form-label">Anotações:</label>
+                            <textarea class="form-textarea" placeholder="Descreva qualquer situação especial identificada..." 
+                                onchange="app.atualizarDados(${proc.id}, 'situacoesEspeciais', this.value)">${dados.situacoesEspeciais || ''}</textarea>
+                        </div>
+                    </div>
+                `;
+            }
+
+            renderFormOutrosSetores(proc, dados) {
+                return `
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="label">Responsável:</span>
+                            <span class="value">${proc.responsavel}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">CNPJ:</span>
+                            <span class="value">${proc.cnpj}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Declarações Acessórias</div>
+                        <div class="form-group">
+                            <label class="form-label">Adicionar Declaração:</label>
+                            <input type="text" class="form-input" placeholder="Ex: DCTF, ECF, etc." id="decl-input">
+                            <button class="btn-primary" style="margin-top: 0.5rem;" onclick="
+                                const input = document.getElementById('decl-input');
+                                if (input.value) {
+                                    const proc = app.processoAberto;
+                                    if (!proc.setores['${this.perfil}'].declaracoes) proc.setores['${this.perfil}'].declaracoes = [];
+                                    proc.setores['${this.perfil}'].declaracoes.push(input.value);
+                                    app.salvarDados();
+                                    input.value = '';
+                                    app.render();
+                                    app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                }
+                            ">+ Adicionar</button>
+                        </div>
+                        <div class="checkbox-group">
+                            ${(dados.declaracoes || []).map((decl, idx) => `
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="decl-${idx}"
+                                        onchange="
+                                            const proc = app.processoAberto;
+                                            const checked = this.checked;
+                                            if (checked) {
+                                                if (!proc.setores['${this.perfil}'].feito) proc.setores['${this.perfil}'].feito = [];
+                                                if (!proc.setores['${this.perfil}'].feito.includes('${decl}')) {
+                                                    proc.setores['${this.perfil}'].feito.push('${decl}');
+                                                }
+                                            } else {
+                                                proc.setores['${this.perfil}'].feito = proc.setores['${this.perfil}'].feito.filter(d => d !== '${decl}');
+                                            }
+                                            app.salvarDados();
+                                            app.render();
+                                            app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                        ">
+                                    <label for="decl-${idx}">${decl}</label>
+                                    <button style="margin-left: auto; padding: 0.3rem 0.6rem; background: rgba(255, 107, 107, 0.2); border: 1px solid rgba(255, 107, 107, 0.3); color: #FF8787; border-radius: 4px; cursor: pointer; font-size: 10px;" onclick="
+                                        const proc = app.processoAberto;
+                                        proc.setores['${this.perfil}'].declaracoes.splice(${idx}, 1);
+                                        proc.setores['${this.perfil}'].feito = proc.setores['${this.perfil}'].feito.filter(d => d !== '${decl}');
+                                        app.salvarDados();
+                                        app.render();
+                                        app.processoAberto = app.processos.find(p => p.id === ${proc.id});
+                                    ">Remover</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Data de Abertura/Alteração da Empresa</div>
+                        <div class="form-group">
+                            <label class="form-label">Data de Abertura ou Alteração:</label>
+                            <div style="display: grid; grid-template-columns: 60px 60px 90px; gap: 8px;">
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Dia</label>
+                                    <input type="number" class="form-input" placeholder="DD" min="1" max="31"
+                                        id="dia-abertura-${proc.id}"
+                                        value="${dados.dataAbertura ? dados.dataAbertura.split('-')[2] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'dataAbertura')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Mês</label>
+                                    <input type="number" class="form-input" placeholder="MM" min="1" max="12"
+                                        id="mes-abertura-${proc.id}"
+                                        value="${dados.dataAbertura ? dados.dataAbertura.split('-')[1] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'dataAbertura')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Ano</label>
+                                    <input type="number" class="form-input" placeholder="YYYY" min="1900" max="2100"
+                                        id="ano-abertura-${proc.id}"
+                                        value="${dados.dataAbertura ? dados.dataAbertura.split('-')[0] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'dataAbertura')">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-section-title">Acompanhamento</div>
+                        <div class="form-group">
+                            <label class="form-label">Data da Reunião com Cliente:</label>
+                            <div style="display: grid; grid-template-columns: 60px 60px 90px; gap: 8px;">
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Dia</label>
+                                    <input type="number" class="form-input" placeholder="DD" min="1" max="31"
+                                        id="dia-reuniao-${proc.id}"
+                                        value="${dados.reuniaoCliente ? dados.reuniaoCliente.split('-')[2] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'reuniaoCliente')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Mês</label>
+                                    <input type="number" class="form-input" placeholder="MM" min="1" max="12"
+                                        id="mes-reuniao-${proc.id}"
+                                        value="${dados.reuniaoCliente ? dados.reuniaoCliente.split('-')[1] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'reuniaoCliente')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Ano</label>
+                                    <input type="number" class="form-input" placeholder="YYYY" min="1900" max="2100"
+                                        id="ano-reuniao-${proc.id}"
+                                        value="${dados.reuniaoCliente ? dados.reuniaoCliente.split('-')[0] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'reuniaoCliente')">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Situações Especiais da Reunião:</label>
+                            <textarea class="form-textarea" placeholder="Descreva qualquer situação especial identificada na reunião..." 
+                                onchange="app.atualizarDados(${proc.id}, 'situacoesEspeciais', this.value)">${dados.situacoesEspeciais || ''}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Início do Trabalho de Rotina:</label>
+                            <div style="display: grid; grid-template-columns: 60px 60px 90px; gap: 8px;">
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Dia</label>
+                                    <input type="number" class="form-input" placeholder="DD" min="1" max="31"
+                                        id="dia-rotina-${proc.id}"
+                                        value="${dados.dataInicioRotina ? dados.dataInicioRotina.split('-')[2] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'dataInicioRotina')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Mês</label>
+                                    <input type="number" class="form-input" placeholder="MM" min="1" max="12"
+                                        id="mes-rotina-${proc.id}"
+                                        value="${dados.dataInicioRotina ? dados.dataInicioRotina.split('-')[1] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'dataInicioRotina')">
+                                </div>
+                                <div>
+                                    <label style="font-size: 10px; color: #C9A227;">Ano</label>
+                                    <input type="number" class="form-input" placeholder="YYYY" min="1900" max="2100"
+                                        id="ano-rotina-${proc.id}"
+                                        value="${dados.dataInicioRotina ? dados.dataInicioRotina.split('-')[0] : ''}"
+                                        onchange="app.salvarDataOutrosSetores(${proc.id}, 'dataInicioRotina')">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Anotações:</label>
+                            <textarea class="form-textarea" placeholder="Digite suas observações..." 
+                                onchange="app.atualizarDados(${proc.id}, 'anotacoes', this.value)">${dados.anotacoes || ''}</textarea>
+                        </div>
+                    </div>
+                `;
+            }
+
+            attachEventListeners() {
+                // Eventos já anexados ao render
+            }
+        }
+
+        const app = new GestorProcessosIntegrado();
+
+        // Apenas bloqueio de caracteres não numéricos
+        function setupDateNavigation() {
+            const dateInputs = document.querySelectorAll('input[placeholder="DD"], input[placeholder="MM"], input[placeholder="YYYY"]');
+            
+            dateInputs.forEach(input => {
+                // Bloqueia apenas caracteres não numéricos
+                input.addEventListener('keypress', (e) => {
+                    if (!/[0-9]/.test(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', setupDateNavigation);
+
+        const originalRender = app.render.bind(app);
+        app.render = function() {
+            originalRender();
+            setTimeout(setupDateNavigation, 100);
+        };
+    </script>
+</body>
+</html>
